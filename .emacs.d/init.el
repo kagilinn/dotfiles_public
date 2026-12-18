@@ -64,6 +64,7 @@
   :mode ((("\\.zig\\'") . zig-mode)))
 
 (leaf eglot
+  ;; 同梱版を使うなら :ensure t は付けない
   :bind (:eglot-mode-map ("M-RET" . eglot-code-actions))
   :custom ((eglot-code-action-indications . '(eldoc-hint margin mode-line)))
   :hook ((c-mode-hook . eglot-ensure)
@@ -71,7 +72,16 @@
 	 (csharp-mode-hook . eglot-ensure)
 	 ( go-ts-mode-hook . eglot-ensure)
 	 (  java-mode-hook . eglot-ensure)
-	 (kotlin-mode-hook . eglot-ensure)))
+	 (kotlin-mode-hook . eglot-ensure))
+  :config
+  ;; Windows では buffer-file-name のドライブ文字が小文字 (c:/...) になる一方、
+  ;; gopls の URI からは大文字 (C:/...) のパスが作られ、eglot がバッファを
+  ;; 見つけられず診断が捨てられるので、小文字に揃える
+  (when (eq system-type 'windows-nt)
+    (define-advice eglot-uri-to-path (:filter-return (path) my-downcase-drive)
+      (if (and (stringp path) (string-match "\\`[A-Z]:" path))
+          (concat (downcase (substring path 0 1)) (substring path 1))
+        path))))
 
 (leaf flymake
   :config
