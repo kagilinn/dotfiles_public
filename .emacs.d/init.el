@@ -107,7 +107,9 @@
    (comint-move-point-for-output . t)))
 
 (leaf cus-start
-  :setq-default `((tab-bar-show                  . t)
+  :setq-default `((load-prefer-newer . t)
+
+		  (tab-bar-show                  . t)
 		  (tab-bar-new-tab-choice        . "*scratch*")
 		  (tab-bar-close-last-tab-choice . 'delete-frame)
 
